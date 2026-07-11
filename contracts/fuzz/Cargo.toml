@@ -1,0 +1,57 @@
+[package]
+name = "bluecollar-fuzz"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Property-based and coverage-guided fuzz tests for BlueCollar Soroban contracts"
+
+[lib]
+name = "bluecollar_fuzz"
+
+# ---------------------------------------------------------------------------
+# Coverage-guided (libFuzzer) targets.
+#
+# These bins are only built when the `fuzzing` feature is enabled (via
+# `cargo +nightly fuzz run ... --features fuzzing`). `required-features`
+# means a plain `cargo build` / `cargo test --workspace` skips them, so the
+# nightly-only libFuzzer runtime never breaks the normal test pipeline.
+# ---------------------------------------------------------------------------
+[[bin]]
+name = "fuzz_register"
+path = "fuzz_targets/fuzz_register.rs"
+test = false
+bench = false
+doc = false
+required-features = ["fuzzing"]
+
+[[bin]]
+name = "fuzz_tip"
+path = "fuzz_targets/fuzz_tip.rs"
+test = false
+bench = false
+doc = false
+required-features = ["fuzzing"]
+
+[[bin]]
+name = "fuzz_migrate"
+path = "fuzz_targets/fuzz_migrate.rs"
+test = false
+bench = false
+doc = false
+required-features = ["fuzzing"]
+
+[dependencies]
+soroban-sdk = "26.1.0"
+bluecollar-registry = { path = "../registry" }
+bluecollar-market = { path = "../market" }
+libfuzzer-sys = { version = "0.4", optional = true }
+arbitrary = { version = "1.3", features = ["derive"], optional = true }
+
+[dev-dependencies]
+# Property-based tests in `tests/` use the in-process Soroban test host.
+soroban-sdk = { version = "26.1.0", features = ["testutils"] }
+proptest = "1.4"
+
+[features]
+# Enables the libFuzzer bins and the Soroban test host they need.
+fuzzing = ["dep:libfuzzer-sys", "dep:arbitrary", "soroban-sdk/testutils"]
